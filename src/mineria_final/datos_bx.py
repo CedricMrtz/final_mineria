@@ -32,6 +32,26 @@ def caracteristicas_usuarios(detalle: pd.DataFrame) -> tuple[pd.DataFrame, pd.Se
     return X, y
 
 
+def calificaciones_con_titulo(ruta: str | Path = RUTA_RAW) -> pd.DataFrame:
+    ratings = leer_bx("BX-Book-Ratings.csv", ruta)
+    libros = leer_bx("BX_Books.csv", ruta)
+    ratings = ratings[ratings["Book-Rating"] > 0]
+    return ratings.merge(libros[["ISBN", "Book-Title"]], on="ISBN")
+
+
+def matriz_usuario_libro(
+    calificaciones: pd.DataFrame, min_por_libro: int = 20, min_por_usuario: int = 20
+) -> pd.DataFrame:
+    """Tabla usuarios x libros con la nota de cada uno (0 = no lo calificó)."""
+    por_libro = calificaciones.groupby("Book-Title")["User-ID"].transform("size")
+    calificaciones = calificaciones[por_libro >= min_por_libro]
+    por_usuario = calificaciones.groupby("User-ID")["Book-Title"].transform("size")
+    calificaciones = calificaciones[por_usuario >= min_por_usuario]
+    return calificaciones.pivot_table(
+        index="User-ID", columns="Book-Title", values="Book-Rating", aggfunc="mean", fill_value=0
+    )
+
+
 def guardar_procesado(df: pd.DataFrame, nombre: str) -> Path:
     RUTA_PROCESSED.mkdir(parents=True, exist_ok=True)
     ruta = RUTA_PROCESSED / nombre

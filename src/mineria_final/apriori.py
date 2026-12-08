@@ -1,5 +1,3 @@
-"""Implementación propia del algoritmo Apriori y de las reglas de asociación."""
-
 from collections import Counter
 from itertools import combinations
 
@@ -7,8 +5,6 @@ import pandas as pd
 
 
 def filtrar_transacciones(transacciones, min_frecuencia) -> list[set]:
-    """Quita los ítems que aparecen menos de min_frecuencia veces y las canastas
-    que quedan con menos de 2 ítems."""
     conteo = Counter()
     for t in transacciones:
         conteo.update(t)
@@ -54,11 +50,8 @@ def generar_candidatos(itemsets_frecuentes, k):
 
 
 def apriori(data, soporte_min):
-    """Algoritmo Apriori completo: devuelve todos los itemsets frecuentes por nivel
-    como {k: {itemset: soporte}}."""
     resultados = {}
 
-    # Paso 1: itemsets de tamaño 1
     candidatos_1 = obtener_items_unicos(data)
     frecuentes_1 = filtrar_por_soporte(candidatos_1, data, soporte_min)
     resultados[1] = frecuentes_1
@@ -66,7 +59,6 @@ def apriori(data, soporte_min):
     k = 2
     itemsets_actuales = frecuentes_1
 
-    # Iterar generando candidatos de tamaño creciente
     while itemsets_actuales:
         candidatos_k = generar_candidatos(itemsets_actuales, k)
         frecuentes_k = filtrar_por_soporte(candidatos_k, data, soporte_min)

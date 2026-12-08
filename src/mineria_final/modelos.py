@@ -24,5 +24,4 @@ def agrupar_kmeans(X, n_grupos=3, semilla=42):
 
 
 def curva_codo(X, valores_k=range(1, 9), semilla=42) -> dict[int, float]:
-    """Inercia de k-means para cada número de grupos (método del codo)."""
     return {k: agrupar_kmeans(X, n_grupos=k, semilla=semilla)[1] for k in valores_k}

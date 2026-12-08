@@ -4,7 +4,9 @@ from pathlib import Path
 
 import pandas as pd
 
-RUTA_RAW = Path(__file__).resolve().parents[2] / "data" / "raw"
+RUTA_DATA = Path(__file__).resolve().parents[2] / "data"
+RUTA_RAW = RUTA_DATA / "raw"
+RUTA_PROCESSED = RUTA_DATA / "processed"
 _OPCIONES_CSV = dict(sep=";", encoding="latin-1", on_bad_lines="skip")
 
 
@@ -26,6 +28,26 @@ def resumen_usuarios(ruta: str | Path = RUTA_RAW) -> pd.DataFrame:
     resumen = ratings.groupby("User-ID")["Book-Rating"].agg(["count", "mean"]).reset_index()
     detalle = resumen.merge(usuarios[["User-ID", "Age"]], on="User-ID")
     return detalle[detalle["count"].between(5, 100) & detalle["Age"].between(10, 90)]
+
+
+def extraer_pais(ubicacion: pd.Series) -> pd.Series:
+    """Último segmento de "ciudad, estado, país"; vacío si no se indicó."""
+    return ubicacion.str.split(",").str[-1].str.strip()
+
+
+def caracteristicas_usuarios(detalle: pd.DataFrame) -> tuple[pd.DataFrame, pd.Series]:
+    """Variables (Age, count) y etiqueta Generoso/Exigente (promedio >= 8)."""
+    X = detalle[["Age", "count"]]
+    y = (detalle["mean"] >= 8).map({True: "Generoso", False: "Exigente"}).rename("clase")
+    return X, y
+
+
+def guardar_procesado(df: pd.DataFrame, nombre: str) -> Path:
+    """Guarda df como CSV en data/processed/ y devuelve la ruta."""
+    RUTA_PROCESSED.mkdir(parents=True, exist_ok=True)
+    ruta = RUTA_PROCESSED / nombre
+    df.to_csv(ruta, index=False)
+    return ruta
 
 
 def transacciones_titulos(ruta: str | Path = RUTA_RAW) -> list[set]:
